@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en" class="dark antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CardOptima — Obsidian Credit Card Optimizer & Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            obsidian: {
+              950: '#050505',
+              900: '#111111',
+              850: '#161616',
+              800: '#1E1E1E',
+              700: '#262626',
+              600: '#333333'
+            },
+            gold: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              champagne: '#D4AF37'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #050505;
+      color: #FAFAFA;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .glass-bar {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background-color: rgba(5, 5, 5, 0.88);
+    }
+    .progress-fill { transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #050505; }
+    ::-webkit-scrollbar-thumb { background: #262626; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #333333; }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-[#050505] text-[#FAFAFA] min-h-screen pb-24 md:pb-12 selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- ==================== HEADER BAR ==================== -->
+  <header class="sticky top-0 z-30 glass-bar border-b border-[#262626]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-[#050505] shadow-lg shadow-amber-500/15">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+            <path d="M2 10h20M6 15h4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none text-[#FAFAFA]">CardOptima</h1>
+          <p id="headerPeriodBadge" class="text-[11px] font-medium text-[#A1A1AA] mt-0.5 tabular">Loading period...</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Tabs -->
+      <nav class="hidden md:flex items-center bg-[#111111] p-1 rounded-xl border border-[#262626]">
+        <button data-tab="advisor" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Smart Advisor & Log</button>
+        <button data-tab="perks" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Perks, Gates & Caps</button>
+        <button data-tab="history" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">History & Analytics</button>
+        <button data-tab="rules" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Rules & Backup</button>
+      </nav>
+
+      <!-- Starting Balances Action -->
+      <button id="openStartingModalBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#161616] hover:bg-[#1E1E1E] text-amber-400 border border-amber-500/30 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg>
+        <span class="hidden sm:inline">Starting Balances</span>
+        <span class="sm:hidden">Balances</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: SMART ADVISOR & LOG ==================== -->
+    <section id="tab-advisor" class="tab-section space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: Transaction Evaluator Form -->
+        <div class="lg:col-span-5 bg-[#111111] rounded-2xl border border-[#262626] p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold tracking-tight text-[#FAFAFA]">Transaction Evaluator</h2>
+              <p class="text-xs text-[#A1A1AA]">Compare actual cashback, forex savings & gated perks.</p>
+            </div>
+            <!-- Prioritize Gated Perks Toggle -->
+            <label class="flex items-center gap-2 cursor-pointer select-none bg-[#161616] px-3 py-1.5 rounded-xl border border-[#262626]">
+              <input type="checkbox" id="prioritizeGatesToggle" class="sr-only peer" checked />
+              <div class="w-8 h-4.5 bg-[#333333] peer-checked:bg-amber-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-[#050505] after:w-3.5 after:h-3.5 after:rounded-full after:transition-all peer-checked:after:translate-x-3.5"></div>
+              <span class="text-xs font-semibold text-[#FAFAFA]">Prioritize Perks</span>
+            </label>
+          </div>
+
+          <!-- Amount Input -->
+          <div>
+            <label for="txnAmount" class="block text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA] mb-1.5">Amount (₹)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-bold text-[#71717A]">₹</span>
+              <input type="number" id="txnAmount" min="1" step="any" value="2500" placeholder="e.g. 2500"
+                class="w-full pl-9 pr-4 py-3 text-lg font-bold tabular rounded-xl bg-[#161616] text-[#FAFAFA] border border-[#262626] focus:outline-none focus:border-amber-500 transition" />
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" data-quick-amt="500" class="quick-amt px-2.5 py-1 text-xs font-medium tabular rounded-lg bg-[#161616] hover:bg-[#1E1E1E] text-[#A1A1AA] hover:text-[#FAFAFA] border border-[#262626] transition">₹500</button>
+              <button type="button" data-quick-amt="1500" class="quick-amt px-2.5 py-1 text-xs font-medium tabular rounded-lg bg-[#161616] hover:bg-[#1E1E1E] text-[#A1A1AA] hover:text-[#FAFAFA] border border-[#262626] transition">₹1,500</button>
+              <button type="button" data-quick-amt="4000" class="quick-amt px-2.5 py-1 text-xs font-medium tabular rounded-lg bg-[#161616] hover:bg-[#1E1E1E] text-[#A1A1AA] hover:text-[#FAFAFA] border border-[#262626] transition">₹4,000</button>
+              <button type="button" data-quick-amt="10000" class="quick-amt px-2.5 py-1 text-xs font-medium tabular rounded-lg bg-[#161616] hover:bg-[#1E1E1E] text-[#A1A1AA] hover:text-[#FAFAFA] border border-[#262626] transition">₹10,000</button>
+              <button type="button" data-quick-amt="25000" class="quick-amt px-2.5 py-1 text-xs font-medium tabular rounded-lg bg-[#161616] hover:bg-[#1E1E1E] text-[#A1A1AA] hover:text-[#FAFAFA] border border-[#262626] transition">₹25,000</button>
+            </div>
+          </div>
+
+          <!-- Payment Mode -->
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA] mb-1.5">Payment Mode</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="modeButtons">
+              <button type="button" data-mode="online" class="mode-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition text-center">Online</button>
+              <button type="button" data-mode="offline" class="mode-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition text-center">Offline / POS</button>
+              <button type="button" data-mode="upi" class="mode-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition text-center">UPI</button>
+              <button type="button" data-mode="forex" class="mode-btn py-2.5 px-2 rounded-xl text-xs font-semibold border transition text-center">Intl / Forex</button>
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div>
+            <label for="txnCategory" class="block text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA] mb-1.5">Category</label>
+            <select id="txnCategory" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-medium bg-[#161616] text-[#FAFAFA] border border-[#262626] focus:outline-none focus:border-amber-500">
+              <option value="online_shopping" selected>Online Shopping (Amazon, Flipkart, Myntra)</option>
+              <option value="dining">Dining & Food Delivery (Swiggy, Zomato, Restaurants)</option>
+              <option value="groceries">Groceries (Blinkit, Zepto, BigBasket, Supermarkets)</option>
+              <option value="travel">Travel / Flights (MakeMyTrip, Airlines, Hotels)</option>
+              <option value="movies">Movies / BookMyShow</option>
+              <option value="utilities">Utilities (Electricity, Broadband, Mobile Bills)</option>
+              <option value="insurance">Insurance Premiums</option>
+              <option value="fuel">Fuel / Petrol Pump</option>
+              <option value="rent_edu">Rent / Education / Wallet / Govt / Tax</option>
+              <option value="forex_intl">International / Forex Spend</option>
+              <option value="general">General / Other Spend</option>
+            </select>
+          </div>
+
+          <!-- Date & Merchant -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="txnDate" class="block text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA] mb-1.5">Date</label>
+              <input type="date" id="txnDate" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium tabular bg-[#161616] text-[#FAFAFA] border border-[#262626] focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label for="txnMerchant" class="block text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA] mb-1.5">Merchant / Note</label>
+              <input type="text" id="txnMerchant" placeholder="e.g. Swiggy, Amazon" class="w-full px-3 py-2.5 rounded-xl text-sm font-medium bg-[#161616] text-[#FAFAFA] placeholder-[#71717A] border border-[#262626] focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <!-- Live Cap Status Strip -->
+          <div id="advisorLiveStrip" class="pt-3 border-t border-[#262626] grid grid-cols-2 gap-2.5 text-xs">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Right Column: Hero Recommendation & 4-Card Comparison -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Hero Best Card -->
+          <div id="topRecommendationCard" class="rounded-2xl p-5 sm:p-6 border border-amber-500/40 bg-gradient-to-br from-[#161616] via-[#111111] to-[#1A1408] shadow-xl">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Ranked 4-Card Comparison Grid -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">All 4 Cards Ranked</h3>
+              <span class="text-xs text-[#71717A]">1-click to log with any eligible card</span>
+            </div>
+            <div id="cardsComparisonGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PERKS, GATES & CAPS ==================== -->
+    <section id="tab-perks" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold tracking-tight text-[#FAFAFA]">Perks, Gates & Monthly Caps</h2>
+          <p class="text-xs sm:text-sm text-[#A1A1AA]">Monthly caps reset on the 1st. Quarterly gates carry forward automatically across the calendar quarter.</p>
+        </div>
+        <button id="openStartingModalBtn2" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-[#050505] transition">
+          Set Starting / Prior-Period Spends
+        </button>
+      </div>
+
+      <!-- Monthly Cashback Caps -->
+      <div class="bg-[#111111] rounded-2xl border border-[#262626] p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">Monthly Cashback Caps (Resets 1st of Month)</h3>
+          <span id="perksMonthLabel" class="text-xs font-semibold tabular px-2.5 py-1 rounded-lg bg-[#161616] border border-[#262626] text-[#FAFAFA]"></span>
+        </div>
+        <div id="monthlyCapsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Spend-Gated Perks with Priority Toggles -->
+      <div class="bg-[#111111] rounded-2xl border border-[#262626] p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">Spend-Gated Perks & Carry-Forward Trackers</h3>
+            <p class="text-xs text-[#71717A] mt-0.5">Toggle OFF any perk you don't care about—Smart Advisor will ignore it immediately.</p>
+          </div>
+          <span id="perksQuarterLabel" class="self-start text-xs font-semibold tabular px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400"></span>
+        </div>
+        <div id="gatedPerksContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Interactive Usage Checklists -->
+      <div class="bg-[#111111] rounded-2xl border border-[#262626] p-5 space-y-4">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">Interactive Perk Usage Checklists</h3>
+          <p class="text-xs text-[#71717A] mt-0.5">Track your BMS BOGO slots and airport lounge visits. Resets automatically each month/quarter/year.</p>
+        </div>
+        <div id="usageCountersContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: HISTORY & ANALYTICS ==================== -->
+    <section id="tab-history" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold tracking-tight text-[#FAFAFA]">History & Analytics</h2>
+          <p class="text-xs sm:text-sm text-[#A1A1AA]">Monitor actual cashback, forex savings, and card-wise spend distribution.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="historyMonthFilter" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#111111] text-[#FAFAFA] border border-[#262626] focus:outline-none focus:border-amber-500">
+            <option value="current_month">Current Month</option>
+            <option value="current_quarter">Current Quarter</option>
+            <option value="all_time">All Time</option>
+          </select>
+          <select id="historyCardFilter" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#111111] text-[#FAFAFA] border border-[#262626] focus:outline-none focus:border-amber-500">
+            <option value="all">All Cards</option>
+            <option value="icici_sapphiro">ICICI Sapphiro Dual</option>
+            <option value="hsbc_rupay">HSBC RuPay Cashback</option>
+            <option value="sbi_cashback">SBI Cashback MC</option>
+            <option value="scapia_visa">Scapia Visa</option>
+          </select>
+          <select id="historyCategoryFilter" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#111111] text-[#FAFAFA] border border-[#262626] focus:outline-none focus:border-amber-500">
+            <option value="all">All Categories</option>
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div id="analyticsKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Spend Breakdown by Card -->
+      <div class="bg-[#111111] rounded-2xl border border-[#262626] p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">Spend Breakdown by Card</h3>
+          <span id="breakdownTotalLabel" class="text-xs font-semibold tabular text-[#71717A]"></span>
+        </div>
+        <div id="cardSpendBreakdown" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Searchable Transaction Table -->
+      <div class="bg-[#111111] rounded-2xl border border-[#262626] overflow-hidden">
+        <div class="p-4 border-b border-[#262626] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-sm">
+            <svg class="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" id="historySearchInput" placeholder="Search merchant, category, card..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#161616] text-[#FAFAFA] placeholder-[#71717A] border border-[#262626] focus:outline-none focus:border-amber-500" />
+          </div>
+          <span id="historyCountLabel" class="text-xs font-medium tabular text-[#A1A1AA]">0 transactions</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#161616] text-[11px] font-bold uppercase tracking-wider text-[#A1A1AA] border-b border-[#262626]">
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Card</th>
+                <th class="py-3 px-4">Merchant & Category</th>
+                <th class="py-3 px-4">Mode</th>
+                <th class="py-3 px-4 text-right">Amount</th>
+                <th class="py-3 px-4 text-right">Cashback / Savings</th>
+                <th class="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-[#262626]/70 text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: RULES & BACKUP ==================== -->
+    <section id="tab-rules" class="tab-section hidden space-y-6">
+      <div>
+        <h2 class="text-xl font-extrabold tracking-tight text-[#FAFAFA]">Card Rules & Backup</h2>
+        <p class="text-xs sm:text-sm text-[#A1A1AA]">Exact cashback, forex savings, and spend-gated perk rules (reward points excluded) + local data sync.</p>
+      </div>
+
+      <!-- 4 Card Reference Grid -->
+      <div id="cardRulesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Data Persistence & Backup -->
+      <div class="bg-[#111111] rounded-2xl border border-[#262626] p-5 sm:p-6 space-y-4">
+        <div>
+          <h3 class="text-base font-bold text-[#FAFAFA]">Data Persistence & Backup</h3>
+          <p class="text-xs text-[#A1A1AA] mt-0.5">Everything is saved automatically in your browser's <code class="text-amber-400">localStorage</code>. Export JSON to back up or transfer between devices.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button id="exportJsonBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-[#050505] transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export JSON Backup
+          </button>
+          <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#161616] hover:bg-[#1E1E1E] text-[#FAFAFA] border border-[#333333] cursor-pointer transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import JSON Backup
+            <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+          </label>
+          <button id="exportCsvBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-[#050505] transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Export CSV
+          </button>
+          <button id="resetAllDataBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition ml-auto">
+            Clear All Data
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass-bar border-t border-[#262626] px-2 py-1.5 flex justify-around">
+    <button data-tab="advisor" class="mobile-tab flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Advisor
+    </button>
+    <button data-tab="perks" class="mobile-tab flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15l-2 5l9-11h-6l2-5l-9 11h6z"/></svg>
+      Perks
+    </button>
+    <button data-tab="history" class="mobile-tab flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      History
+    </button>
+    <button data-tab="rules" class="mobile-tab flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      Rules
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: STARTING BALANCES ==================== -->
+  <div id="startingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#111111] rounded-2xl border border-[#333333] max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-[#FAFAFA]">Starting & Prior-Period Balances</h3>
+          <p class="text-xs text-[#A1A1AA]">Enter spends made before using this app so active perks & caps match reality.</p>
+        </div>
+        <button id="closeStartingModal" class="p-1.5 rounded-lg hover:bg-[#1E1E1E] text-[#A1A1AA]">✕</button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <!-- ICICI Sapphiro -->
+        <div class="p-4 rounded-xl bg-[#161616] border border-[#D4AF37]/30 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#D4AF37]">ICICI Sapphiro Dual</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="lblSapPrevQ" class="block text-[11px] font-semibold text-[#A1A1AA] mb-1">Prev Quarter Spend (₹)</label>
+              <input type="number" id="adjSapPrevQ" min="0" placeholder="e.g. 25000" class="w-full px-3 py-2 rounded-lg text-sm tabular bg-[#111111] text-[#FAFAFA] border border-[#262626] focus:outline-none focus:border-amber-500" />
+              <p class="text-[10px] text-[#71717A] mt-1">Unlocks THIS quarter's BOGO (₹25k) & Lounge (₹75k)</p>
+            </div>
+            <div>
+              <label id="lblSapCurrQ" class="block text-[11px] font-semibold text-[#A1A1AA] mb-1">Current Quarter Spend (₹)</label>
+              <input type="number" id="adjSapCurrQ" min="0" placeholder="e.g. 10000" class="w-full px-3 py-2 rounded-lg text-sm tabular bg-[#111111] text-[#FAFAFA] border border-[#262626] focus:outline-none focus:border-amber-500" />
+              <p class="text-[10px] text-[#71717A] mt-1">Counts toward NEXT quarter's gates</p>
+            </div>
+            <div>
+              <label id="lblSapPrevM" class="block text-[11px] font-semibold text-[#A1A1AA] mb-1">Prev Month Spend (₹)</label>
+              <input type="number" id="adjSapPrevM" min="0" placeholder="e.g. 50000" class="w-full px-3 py-2 rounded-lg text-sm tabular bg-[#111111] text-[#FAFAFA] border border-[#262626] focus:outline-none focus:border-amber-500" />
+              <p class="text-[10px] text-[#71717A] mt-1">Unlocks THIS month's Golf (₹50k/round)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scapia Visa -->
+        <div class="p-4 rounded-xl bg-[#161616] border border-[#F97316]/30 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#F97316]">Scapia Visa</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="lblScapPrevM" class="block text-[11px] font-semibold text-[#A1A1AA] mb-1">Prev Month Spend (₹)</label>
+              <input type="number" id="adjScapPrevM" min="0" placeholder="e.g. 10000" class="w-full px-3 py-2 rounded-lg text-sm tabular bg-[#111111] text-[#FAFAFA] border border-[#262626] focus:outline-none focus:border-amber-500" />
+              <p class="text-[10px] text-[#71717A] mt-1">Unlocks THIS month's Unlimited Lounge (₹10k)</p>
+            </div>
+            <div>
+              <label id="lblScapCurrM" class="block text-[11px] font-semibold text-[#A1A1AA] mb-1">Current Month Spend (₹)</label>
+              <input type="number" id="adjScapCurrM" min="0" placeholder="e.g. 4000" class="w-full px-3 py-2 rounded-lg text-sm tabular bg-[#111111] text-[#FAFAFA] border border-[#262626] focus:outline-none focus:border-amber-500" />
+              <p class="text-[10px] text-[#71717A] mt-1">Counts toward NEXT month's Lounge</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Cashback Caps Already Used -->
+        <div class="p-4 rounded-xl bg-[#161616] border border-[#262626] space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">Current Month Cashback Already Earned (Optional)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#A1A1AA] mb-1">HSBC 10% CB Used (max ₹400)</label>
+              <input type="number" id="adjHsbcCb" min="0" max="400" placeholder="0" class="w-full px-3 py-2 rounded-lg text-sm tabular bg-[#111111] text-[#FAFAFA] border border-[#262626] focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#A1A1AA] mb-1">SBI 5% Online CB Used (max ₹5,000)</label>
+              <input type="number" id="adjSbiOnlineCb" min="0" max="5000" placeholder="0" class="w-full px-3 py-2 rounded-lg text-sm tabular bg-[#111111] text-[#FAFAFA] border border-[#262626] focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-[#262626]">
+        <button id="cancelStartingModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#161616] hover:bg-[#1E1E1E] text-[#A1A1AA] border border-[#262626] transition">Cancel</button>
+        <button id="saveStartingModal" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-[#050505] transition">Save Balances</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMATION ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#111111] rounded-2xl border border-[#333333] max-w-sm w-full shadow-2xl p-5 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold text-[#FAFAFA]">Confirm Action</h3>
+      <p id="confirmMessage" class="text-xs text-[#A1A1AA] leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirmCancelBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#161616] hover:bg-[#1E1E1E] text-[#A1A1AA] border border-[#262626] transition">Cancel</button>
+        <button id="confirmOkBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-400 text-[#050505] transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, CARD DEFINITIONS & CATEGORIES (ZERO BLUE PALETTE)
+    // =========================================================================
+    const STORAGE_KEY = 'cardOptima_obsidian_v2';
+    const FOREX_MARKUP_RATE = 0.035 * 1.18; // 4.13% standard forex fee (3.5% + 18% GST)
+
+    const CARDS = {
+      icici_sapphiro: {
+        id: 'icici_sapphiro',
+        name: 'ICICI Sapphiro Dual',
+        shortName: 'ICICI Sapphiro',
+        network: 'Mastercard + Amex',
+        fee: 'LTF',
+        colorHex: '#D4AF37',
+        badgeStyle: 'color:#D4AF37; background:rgba(212,175,55,0.12); border-color:rgba(212,175,55,0.35);',
+        barColor: '#D4AF37',
+        forexRate: FOREX_MARKUP_RATE,
+        supportsUpi: false
+      },
+      hsbc_rupay: {
+        id: 'hsbc_rupay',
+        name: 'HSBC RuPay Cashback',
+        shortName: 'HSBC RuPay',
+        network: 'RuPay • UPI Only',
+        fee: '₹499 AMC',
+        colorHex: '#EF4444',
+        badgeStyle: 'color:#EF4444; background:rgba(239,68,68,0.12); border-color:rgba(239,68,68,0.35);',
+        barColor: '#EF4444',
+        forexRate: FOREX_MARKUP_RATE,
+        supportsUpi: true
+      },
+      sbi_cashback: {
+        id: 'sbi_cashback',
+        name: 'SBI Cashback Mastercard',
+        shortName: 'SBI Cashback',
+        network: 'Mastercard',
+        fee: '₹999 AMC',
+        colorHex: '#10B981',
+        badgeStyle: 'color:#10B981; background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.35);',
+        barColor: '#10B981',
+        forexRate: FOREX_MARKUP_RATE,
+        supportsUpi: false
+      },
+      scapia_visa: {
+        id: 'scapia_visa',
+        name: 'Scapia Visa',
+        shortName: 'Scapia Visa',
+        network: 'Visa • 0% Forex',
+        fee: 'LTF',
+        colorHex: '#F97316',
+        badgeStyle: 'color:#F97316; background:rgba(249,115,22,0.12); border-color:rgba(249,115,22,0.35);',
+        barColor: '#F97316',
+        forexRate: 0,
+        supportsUpi: false
+      }
+    };
+
+    const CATEGORIES = {
+      online_shopping: { label: 'Online Shopping', hsbcRate: 0.01, hsbcCapped10: false, sbiExcluded: false },
+      dining:          { label: 'Dining & Food Delivery', hsbcRate: 0.10, hsbcCapped10: true, sbiExcluded: false },
+      groceries:       { label: 'Groceries', hsbcRate: 0.10, hsbcCapped10: true, sbiExcluded: false },
+      travel:          { label: 'Travel / Flights', hsbcRate: 0.01, hsbcCapped10: false, sbiExcluded: false },
+      movies:          { label: 'Movies / BookMyShow', hsbcRate: 0.01, hsbcCapped10: false, sbiExcluded: false },
+      utilities:       { label: 'Utilities', hsbcRate: 0, hsbcCapped10: false, sbiExcluded: true },
+      insurance:       { label: 'Insurance', hsbcRate: 0, hsbcCapped10: false, sbiExcluded: true },
+      fuel:            { label: 'Fuel', hsbcRate: 0, hsbcCapped10: false, sbiExcluded: true },
+      rent_edu:        { label: 'Rent / Education / Wallet / Govt', hsbcRate: 0, hsbcCapped10: false, sbiExcluded: true },
+      forex_intl:      { label: 'International / Forex', hsbcRate: 0.01, hsbcCapped10: false, sbiExcluded: false },
+      general:         { label: 'General / Other', hsbcRate: 0.01, hsbcCapped10: false, sbiExcluded: false }
+    };
+
+    const MODES = {
+      online: 'Online',
+      offline: 'Offline / POS',
+      upi: 'UPI',
+      forex: 'Intl / Forex'
+    };
+
+    // =========================================================================
+    // 2. DATE, PERIOD & CURRENCY HELPERS
+    // =========================================================================
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getMonthKey(dateStr) { return dateStr.slice(0, 7); }
+    function getYearKey(dateStr) { return dateStr.slice(0, 4); }
+    function getQuarterKey(dateStr) {
+      const y = parseInt(dateStr.slice(0, 4), 10);
+      const q = Math.ceil(parseInt(dateStr.slice(5, 7), 10) / 3);
+      return `${y}-Q${q}`;
+    }
+    function getPrevMonthKey(mKey) {
+      let [y, m] = mKey.split('-').map(Number);
+      m -= 1;
+      if (m === 0) { m = 12; y -= 1; }
+      return `${y}-${String(m).padStart(2, '0')}`;
+    }
+    function getPrevQuarterKey(qKey) {
+      let [yStr, qStr] = qKey.split('-Q');
+      let y = parseInt(yStr, 10), q = parseInt(qStr, 10) - 1;
+      if (q === 0) { q = 4; y -= 1; }
+      return `${y}-Q${q}`;
+    }
+    function formatMonthLabel(mKey) {
+      const [y, m] = mKey.split('-').map(Number);
+      const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${names[m - 1]} ${y}`;
+    }
+    function formatQuarterLabel(qKey) {
+      const [y, q] = qKey.split('-');
+      return `${q} ${y}`;
+    }
+    function formatINR(num) {
+      return '₹' + Math.round(num || 0).toLocaleString('en-IN');
+    }
+    function formatINRDec(num) {
+      const val = Number(num || 0);
+      return '₹' + val.toLocaleString('en-IN', { minimumFractionDigits: val % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+    }
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+    function getDefaultState() {
+      return {
+        prioritizeGates: true,
+        enabledGates: {
+          sapphiro_bogo: true,   // ₹25k/qtr
+          scapia_lounge: true,   // ₹10k/mo
+          sapphiro_lounge: true, // ₹75k/qtr
+          sapphiro_golf: false   // ₹50k/mo (optional)
+        },
+        transactions: [],
+        adjustments: {
+          quarterSpend: {},  // { '2026-Q3': { icici_sapphiro: 0 } }
+          monthSpend: {},    // { '2026-11': { scapia_visa: 0, icici_sapphiro: 0 } }
+          monthCashback: {}  // { '2026-12': { hsbc_10: 0, sbi_online: 0 } }
+        },
+        usage: {
+          bogo: {},           // { '2026-12': { mc: false, amex: false } }
+          sapphiroLounge: {}, // { '2026-Q4': [false, false, false, false] }
+          sapphiroIntl: {}    // { '2026': [false, false] }
+        }
+      };
+    }
+
+    let state = loadState();
+    let currentTab = 'advisor';
+    let selectedMode = 'online';
+    let confirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          enabledGates: { ...def.enabledGates, ...(parsed.enabledGates || {}) },
+          adjustments: {
+            quarterSpend: parsed.adjustments?.quarterSpend || {},
+            monthSpend: parsed.adjustments?.monthSpend || {},
+            monthCashback: parsed.adjustments?.monthCashback || {}
+          },
+          usage: {
+            bogo: parsed.usage?.bogo || {},
+            sapphiroLounge: parsed.usage?.sapphiroLounge || {},
+            sapphiroIntl: parsed.usage?.sapphiroIntl || {}
+          }
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Unable to save to browser storage.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 4. PERIOD AGGREGATION (CALENDAR MONTH & QUARTER CARRY-FORWARD)
+    // =========================================================================
+    function getPeriodStats(refDateStr) {
+      const mKey = getMonthKey(refDateStr);
+      const prevMKey = getPrevMonthKey(mKey);
+      const qKey = getQuarterKey(refDateStr);
+      const prevQKey = getPrevQuarterKey(qKey);
+      const yKey = getYearKey(refDateStr);
+
+      const stats = {
+        mKey, prevMKey, qKey, prevQKey, yKey,
+        hsbc10CbUsed: Number(state.adjustments.monthCashback[mKey]?.hsbc_10 || 0),
+        sbiOnlineCbUsed: Number(state.adjustments.monthCashback[mKey]?.sbi_online || 0),
+        sapphiroPrevQSpend: Number(state.adjustments.quarterSpend[prevQKey]?.icici_sapphiro || 0),
+        sapphiroCurrQSpend: Number(state.adjustments.quarterSpend[qKey]?.icici_sapphiro || 0),
+        sapphiroPrevMSpend: Number(state.adjustments.monthSpend[prevMKey]?.icici_sapphiro || 0),
+        sapphiroCurrMSpend: 0,
+        scapiaPrevMSpend: Number(state.adjustments.monthSpend[prevMKey]?.scapia_visa || 0),
+        scapiaCurrMSpend: Number(state.adjustments.monthSpend[mKey]?.scapia_visa || 0)
+      };
+
+      for (const tx of state.transactions) {
+        const txM = getMonthKey(tx.date);
+        const txQ = getQuarterKey(tx.date);
+        const amt = Number(tx.amount || 0);
+
+        if (tx.cardId === 'hsbc_rupay' && txM === mKey) {
+          const cat = CATEGORIES[tx.category] || CATEGORIES.general;
+          if (cat.hsbcCapped10) stats.hsbc10CbUsed += Number(tx.cashback || 0);
+        }
+        if (tx.cardId === 'sbi_cashback' && txM === mKey && tx.mode !== 'offline') {
+          stats.sbiOnlineCbUsed += Number(tx.cashback || 0);
+        }
+        if (tx.cardId === 'icici_sapphiro') {
+          if (txQ === prevQKey) stats.sapphiroPrevQSpend += amt;
+          if (txQ === qKey) stats.sapphiroCurrQSpend += amt;
+          if (txM === prevMKey) stats.sapphiroPrevMSpend += amt;
+          if (txM === mKey) stats.sapphiroCurrMSpend += amt;
+        }
+        if (tx.cardId === 'scapia_visa') {
+          if (txM === prevMKey) stats.scapiaPrevMSpend += amt;
+          if (txM === mKey) stats.scapiaCurrMSpend += amt;
+        }
+      }
+
+      stats.hsbc10CbUsed = Math.min(400, stats.hsbc10CbUsed);
+      stats.sbiOnlineCbUsed = Math.min(5000, stats.sbiOnlineCbUsed);
+      stats.hsbc10CbRem = Math.max(0, 400 - stats.hsbc10CbUsed);
+      stats.sbiOnlineCbRem = Math.max(0, 5000 - stats.sbiOnlineCbUsed);
+
+      // Active Perks for CURRENT period (earned from PREVIOUS period)
+      stats.sapphiroBogoActive = stats.sapphiroPrevQSpend >= 25000;
+      stats.sapphiroLoungeActive = stats.sapphiroPrevQSpend >= 75000;
+      stats.sapphiroGolfRounds = Math.min(4, Math.floor(stats.sapphiroPrevMSpend / 50000));
+      stats.scapiaLoungeActive = stats.scapiaPrevMSpend >= 10000;
+
+      const bogo = state.usage.bogo[mKey] || { mc: false, amex: false };
+      stats.bogoSlotsLeft = (bogo.mc ? 0 : 1) + (bogo.amex ? 0 : 1);
+
+      stats.activePerksCount =
+        (stats.sapphiroBogoActive ? 1 : 0) +
+        (stats.sapphiroLoungeActive ? 1 : 0) +
+        (stats.scapiaLoungeActive ? 1 : 0) +
+        (stats.sapphiroGolfRounds > 0 ? 1 : 0);
+
+      return stats;
+    }
+
+    // =========================================================================
+    // 5. SMART RECOMMENDATION ENGINE
+    // =========================================================================
+    function evaluateTransaction(amount, category, mode, dateStr) {
+      const stats = getPeriodStats(dateStr);
+      const cat = CATEGORIES[category] || CATEGORIES.general;
+      const isForex = mode === 'forex' || category === 'forex_intl';
+      const results = [];
+
+      for (const cardId of Object.keys(CARDS)) {
+        const card = CARDS[cardId];
+        let eligible = true;
+        let ineligibleReason = '';
+        let cashback = 0;
+        let forexFee = 0;
+        let forexSaved = 0;
+        let instantPerkValue = 0;
+        let capLabel = '';
+        let notes = [];
+        let gateProgressText = '';
+        let gateScoreBoost = 0;
+        let gateTargetName = '';
+
+        // UPI Rule: Only HSBC RuPay is eligible
+        if (mode === 'upi' && !card.supportsUpi) {
+          eligible = false;
+          ineligibleReason = 'Not UPI enabled (HSBC RuPay is your only UPI card).';
+        }
+
+        // Forex Rule
+        if (eligible && isForex) {
+          if (cardId === 'scapia_visa') {
+            forexSaved = amount * FOREX_MARKUP_RATE;
+            notes.push(`0% Forex Markup — saves ${formatINRDec(forexSaved)} vs standard 4.13% fee.`);
+          } else {
+            forexFee = amount * FOREX_MARKUP_RATE;
+            notes.push(`Charges 3.5% + 18% GST Forex fee (-${formatINRDec(forexFee)}).`);
+          }
+        }
+
+        if (eligible) {
+          if (cardId === 'hsbc_rupay') {
+            if (cat.hsbcRate === 0) {
+              cashback = 0;
+              notes.push('Excluded category (0% cashback).');
+            } else if (cat.hsbcCapped10) {
+              const rawCb = amount * 0.10;
+              cashback = Math.min(rawCb, stats.hsbc10CbRem);
+              const remAfter = Math.max(0, stats.hsbc10CbRem - cashback);
+              capLabel = `${formatINR(remAfter)} / ₹400 10% cap left`;
+              if (rawCb > stats.hsbc10CbRem) {
+                notes.push(stats.hsbc10CbRem === 0
+                  ? 'Monthly ₹400 10% cashback cap exhausted.'
+                  : `Partial 10% cashback: capped at remaining ${formatINRDec(cashback)}.`);
+              } else {
+                notes.push('10% actual cashback on Dining / Groceries.');
+              }
+            } else {
+              cashback = amount * 0.01;
+              capLabel = '1% unlimited cashback';
+              notes.push('1% unlimited cashback on eligible spend.');
+            }
+          }
+
+          if (cardId === 'sbi_cashback') {
+            if (cat.sbiExcluded) {
+              cashback = 0;
+              notes.push('Excluded category (0% cashback on SBI Cashback).');
+            } else if (mode === 'offline') {
+              cashback = amount * 0.01;
+              capLabel = '1% Offline POS cashback';
+              notes.push('1% cashback on eligible Offline / POS spend.');
+            } else {
+              const rawCb = amount * 0.05;
+              cashback = Math.min(rawCb, stats.sbiOnlineCbRem);
+              const remAfter = Math.max(0, stats.sbiOnlineCbRem - cashback);
+              capLabel = `${formatINR(remAfter)} / ₹5,000 online cap left`;
+              if (rawCb > stats.sbiOnlineCbRem) {
+                notes.push(stats.sbiOnlineCbRem === 0
+                  ? 'Monthly ₹5,000 online cashback cap exhausted.'
+                  : `Partial 5% cashback: capped at remaining ${formatINRDec(cashback)}.`);
+              } else {
+                notes.push('5% actual cashback on eligible Online spend.');
+              }
+            }
+          }
+
+          if (cardId === 'icici_sapphiro') {
+            cashback = 0;
+            if (category === 'movies' && stats.sapphiroBogoActive && stats.bogoSlotsLeft > 0) {
+              instantPerkValue = Math.min(amount / 2, 500);
+              notes.push(`BookMyShow BOGO Active! Instant ~${formatINR(instantPerkValue)} savings (${stats.bogoSlotsLeft} slot${stats.bogoSlotsLeft > 1 ? 's' : ''} left).`);
+            } else if (category === 'movies' && !stats.sapphiroBogoActive) {
+              notes.push('BMS BOGO locked this quarter (needed ₹25k spend last quarter).');
+            }
+
+            const bogoNeeded = Math.max(0, 25000 - stats.sapphiroCurrQSpend);
+            const loungeNeeded = Math.max(0, 75000 - stats.sapphiroCurrQSpend);
+            const golfNeeded = Math.max(0, 50000 - (stats.sapphiroCurrMSpend % 50000));
+
+            if (state.enabledGates.sapphiro_bogo && bogoNeeded > 0) {
+              gateTargetName = '₹1,000/mo BMS BOGO';
+              gateProgressText = `Adds ${formatINR(Math.min(amount, bogoNeeded))} toward ₹25k/qtr BMS BOGO (${formatINR(bogoNeeded)} left).`;
+              gateScoreBoost = 100000;
+            } else if (state.enabledGates.sapphiro_lounge && loungeNeeded > 0) {
+              gateTargetName = '4/qtr Domestic Lounge';
+              gateProgressText = `Adds ${formatINR(Math.min(amount, loungeNeeded))} toward ₹75k/qtr Lounge (${formatINR(loungeNeeded)} left).`;
+              gateScoreBoost = 60000;
+            } else if (state.enabledGates.sapphiro_golf && stats.sapphiroCurrMSpend < 200000) {
+              gateTargetName = 'Complimentary Golf';
+              gateProgressText = `Adds toward ₹50k/mo Golf round (${formatINR(golfNeeded)} to next round).`;
+              gateScoreBoost = 30000;
+            } else {
+              notes.push('All enabled Sapphiro gates already met for this period.');
+            }
+            capLabel = 'Reward points ignored';
+          }
+
+          if (cardId === 'scapia_visa') {
+            cashback = 0;
+            const scapiaNeeded = Math.max(0, 10000 - stats.scapiaCurrMSpend);
+            if (state.enabledGates.scapia_lounge && scapiaNeeded > 0) {
+              gateTargetName = 'Unlimited Airport Lounge';
+              gateProgressText = `Adds ${formatINR(Math.min(amount, scapiaNeeded))} toward ₹10k/mo Unlimited Lounge (${formatINR(scapiaNeeded)} left).`;
+              gateScoreBoost = 80000;
+            } else if (!isForex) {
+              notes.push('₹10k/mo Unlimited Lounge gate already unlocked for next month.');
+            }
+            capLabel = isForex ? '0% Forex Markup' : 'Scapia coins ignored';
+          }
+        }
+
+        const directValue = cashback + instantPerkValue + forexSaved;
+        const netMonetaryValue = directValue - forexFee;
+
+        results.push({
+          card, eligible, ineligibleReason,
+          cashback, forexFee, forexSaved, instantPerkValue,
+          directValue, netMonetaryValue,
+          capLabel, notes, gateProgressText, gateScoreBoost, gateTargetName
+        });
+      }
+
+      const eligibleCards = results.filter(r => r.eligible);
+      const bestCashbackCard = [...eligibleCards].sort((a, b) => b.netMonetaryValue - a.netMonetaryValue)[0];
+
+      for (const r of results) {
+        if (!r.eligible) {
+          r.finalScore = -999999;
+          continue;
+        }
+        if (isForex && r.card.id === 'scapia_visa') {
+          r.finalScore = 500000 + r.forexSaved;
+          r.opportunityCost = 0;
+          continue;
+        }
+        if (category === 'movies' && r.card.id === 'icici_sapphiro' && r.instantPerkValue > 0) {
+          r.finalScore = 400000 + r.instantPerkValue;
+          r.opportunityCost = 0;
+          continue;
+        }
+        if (state.prioritizeGates && r.gateScoreBoost > 0) {
+          const oppCost = Math.max(0, (bestCashbackCard?.netMonetaryValue || 0) - r.netMonetaryValue);
+          r.opportunityCost = oppCost;
+          r.finalScore = r.gateScoreBoost - oppCost;
+        } else {
+          r.opportunityCost = 0;
+          r.finalScore = r.netMonetaryValue;
+        }
+      }
+
+      results.sort((a, b) => b.finalScore - a.finalScore);
+      const winner = results[0];
+
+      // Plain-English Explanation
+      let explanation = '';
+      if (mode === 'upi') {
+        explanation = `HSBC RuPay is your only UPI-eligible credit card. Earns ${formatINRDec(winner.cashback)} actual cashback on this UPI transaction.`;
+      } else if (isForex && winner.card.id === 'scapia_visa') {
+        explanation = `Scapia Visa has 0% Forex Markup, saving you ${formatINRDec(winner.forexSaved)} compared to 4.13% forex fees on other cards.${winner.gateProgressText ? ' ' + winner.gateProgressText : ''}`;
+      } else if (winner.instantPerkValue > 0) {
+        explanation = `Your ICICI Sapphiro BookMyShow BOGO is active this quarter! Saves ~${formatINR(winner.instantPerkValue)} instantly—outperforming all cashback cards while building quarterly spend.`;
+      } else if (state.prioritizeGates && winner.gateScoreBoost > 0) {
+        const opp = winner.opportunityCost || 0;
+        if (opp === 0) {
+          explanation = `Zero-cost perk routing! Cashback cards earn ₹0 here, so using ${winner.card.shortName} unlocks ${winner.gateTargetName} at ₹0 opportunity cost. ${winner.gateProgressText}`;
+        } else {
+          explanation = `Costs ${formatINRDec(opp)} in forgone ${bestCashbackCard.card.shortName} cashback, but advances your ${winner.gateTargetName} milestone. ${winner.gateProgressText}`;
+        }
+      } else {
+        explanation = `Maximizes actual cashback at ${formatINRDec(winner.cashback)} (${((winner.cashback / Math.max(1, amount)) * 100).toFixed(1)}% return) with zero forex fees.`;
+      }
+
+      return { winner, results, stats, explanation, bestCashbackCard };
+    }
+
+    // =========================================================================
+    // 6. RENDER: SMART ADVISOR TAB
+    // =========================================================================
+    function renderAdvisor() {
+      const amount = Math.max(0, parseFloat(document.getElementById('txnAmount').value) || 0);
+      const category = document.getElementById('txnCategory').value;
+      const dateStr = document.getElementById('txnDate').value || getTodayISO();
+
+      const { winner, results, stats, explanation } = evaluateTransaction(amount || 1, category, selectedMode, dateStr);
+
+      // Live Cap Strip
+      document.getElementById('advisorLiveStrip').innerHTML = `
+        <div class="p-3 rounded-xl bg-[#161616] border border-[#262626]">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">HSBC 10% Cap Left</div>
+          <div class="text-sm font-bold tabular text-[#FAFAFA] mt-0.5">${formatINR(stats.hsbc10CbRem)} <span class="text-[10px] font-normal text-[#71717A]">/ ₹400</span></div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#161616] border border-[#262626]">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">SBI 5% Cap Left</div>
+          <div class="text-sm font-bold tabular text-[#FAFAFA] mt-0.5">${formatINR(stats.sbiOnlineCbRem)} <span class="text-[10px] font-normal text-[#71717A]">/ ₹5,000</span></div>
+        </div>
+      `;
+
+      // Hero Recommendation Card
+      const heroEl = document.getElementById('topRecommendationCard');
+      heroEl.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="space-y-2.5 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[11px] font-bold uppercase tracking-wider">
+                ★ Best Card to Use
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border" style="${winner.card.badgeStyle}">
+                ${winner.card.network}
+              </span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#FAFAFA]">${winner.card.name}</h2>
+            <p class="text-sm text-[#A1A1AA] leading-relaxed">${explanation}</p>
+          </div>
+          <div class="sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-3 bg-[#050505]/70 border border-[#262626] rounded-xl p-4 min-w-[165px]">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-[#71717A] font-semibold">${winner.forexSaved > 0 ? 'Forex Saved' : winner.instantPerkValue > 0 ? 'Instant BOGO' : 'Actual Cashback'}</div>
+              <div class="text-2xl font-extrabold tabular ${winner.directValue > 0 ? 'text-emerald-400' : 'text-amber-400'}">${formatINRDec(winner.directValue)}</div>
+            </div>
+            <button onclick="logTransaction('${winner.card.id}')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#050505] text-xs font-extrabold transition whitespace-nowrap">
+              + Log Transaction
+            </button>
+          </div>
+        </div>
+      `;
+
+      // 4-Card Comparison Grid
+      document.getElementById('cardsComparisonGrid').innerHTML = results.map((r, idx) => {
+        const isWinner = idx === 0 && r.eligible;
+        return `
+          <div class="bg-[#111111] rounded-2xl p-4 border ${isWinner ? 'border-amber-500/60 bg-[#161616]' : 'border-[#262626]'} ${!r.eligible ? 'opacity-50' : ''} flex flex-col justify-between gap-3 transition">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border" style="${r.card.badgeStyle}">${r.card.network}</span>
+                  <h4 class="font-bold text-sm text-[#FAFAFA] mt-1.5">${r.card.name}</h4>
+                </div>
+                <div class="text-right">
+                  <div class="text-base font-extrabold tabular ${r.netMonetaryValue > 0 ? 'text-emerald-400' : r.netMonetaryValue < 0 ? 'text-rose-400' : 'text-[#A1A1AA]'}">
+                    ${r.eligible ? (r.netMonetaryValue < 0 ? '-' : '') + formatINRDec(Math.abs(r.netMonetaryValue)) : 'N/A'}
+                  </div>
+                  <div class="text-[10px] text-[#71717A] font-medium">${r.forexSaved > 0 ? 'Forex Saved' : r.instantPerkValue > 0 ? 'BOGO Value' : r.forexFee > 0 ? 'Net after Forex' : 'Cashback'}</div>
+                </div>
+              </div>
+
+              ${!r.eligible
+                ? `<p class="text-xs text-rose-400 font-medium bg-rose-500/10 border border-rose-500/20 px-2.5 py-1.5 rounded-lg">${r.ineligibleReason}</p>`
+                : `
+                  <div class="space-y-1.5 text-xs text-[#A1A1AA]">
+                    ${r.gateProgressText ? `<p class="text-amber-300 font-medium bg-amber-500/10 border border-amber-500/25 px-2.5 py-1.5 rounded-lg">${r.gateProgressText}</p>` : ''}
+                    ${r.notes.map(n => `<p class="flex items-start gap-1.5"><span class="text-[#71717A]">•</span><span>${n}</span></p>`).join('')}
+                  </div>
+                `
+              }
+            </div>
+
+            <div class="pt-2.5 border-t border-[#262626] flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium tabular text-[#71717A] truncate">${r.capLabel || r.card.fee}</span>
+              ${r.eligible
+                ? `<button onclick="logTransaction('${r.card.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${isWinner ? 'bg-amber-500 hover:bg-amber-400 text-[#050505]' : 'bg-[#1E1E1E] hover:bg-[#262626] text-[#FAFAFA] border border-[#333333]'}">Log Transaction</button>`
+                : `<span class="text-[11px] font-semibold text-[#71717A]">Ineligible</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. LOG TRANSACTION ACTION
+    // =========================================================================
+    window.logTransaction = function(cardId) {
+      const amount = parseFloat(document.getElementById('txnAmount').value);
+      if (!amount || amount <= 0) {
+        showToast('Enter a valid amount greater than ₹0.', 'error');
+        return;
+      }
+      const category = document.getElementById('txnCategory').value;
+      const dateStr = document.getElementById('txnDate').value || getTodayISO();
+      const merchant = document.getElementById('txnMerchant').value.trim() || CATEGORIES[category].label;
+
+      const evalData = evaluateTransaction(amount, category, selectedMode, dateStr);
+      const cardRes = evalData.results.find(r => r.card.id === cardId);
+
+      if (!cardRes || !cardRes.eligible) {
+        showToast('This card is not eligible for the selected mode.', 'error');
+        return;
+      }
+
+      const newTx = {
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date: dateStr,
+        cardId,
+        amount,
+        category,
+        mode: selectedMode,
+        merchant,
+        cashback: Number(cardRes.cashback.toFixed(2)),
+        perkValue: Number(cardRes.instantPerkValue.toFixed(2)),
+        forexSaved: Number(cardRes.forexSaved.toFixed(2))
+      };
+
+      state.transactions.unshift(newTx);
+      saveState();
+      document.getElementById('txnMerchant').value = '';
+      showToast(`Logged ${formatINR(amount)} on ${CARDS[cardId].shortName}`, 'success');
+      renderAll();
+    };
+
+    // =========================================================================
+    // 8. RENDER: PERKS, GATES & CAPS TAB
+    // =========================================================================
+    function renderPerksDashboard() {
+      const stats = getPeriodStats(getTodayISO());
+      document.getElementById('perksMonthLabel').textContent = formatMonthLabel(stats.mKey);
+      document.getElementById('perksQuarterLabel').textContent = `${formatQuarterLabel(stats.qKey)} • Active from ${formatQuarterLabel(stats.prevQKey)}`;
+
+      // 1. Monthly Cashback Caps
+      const caps = [
+        { title: 'HSBC RuPay — 10% Dining & Groceries Cap', used: stats.hsbc10CbUsed, max: 400, sub: '₹4,000 spend/mo • 1% unlimited on other eligible spends', color: '#EF4444' },
+        { title: 'SBI Cashback — 5% Online Spend Cap', used: stats.sbiOnlineCbUsed, max: 5000, sub: '₹1,00,000 online spend/mo • 1% on eligible offline POS', color: '#10B981' }
+      ];
+
+      document.getElementById('monthlyCapsContainer').innerHTML = caps.map(c => {
+        const pct = Math.min(100, (c.used / c.max) * 100);
+        return `
+          <div class="p-4 rounded-xl bg-[#161616] border border-[#262626] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#FAFAFA]">${c.title}</span>
+              <span class="text-xs font-extrabold tabular ${pct >= 100 ? 'text-rose-400' : 'text-emerald-400'}">${formatINR(c.used)} / ${formatINR(c.max)}</span>
+            </div>
+            <div class="w-full h-2.5 bg-[#262626] rounded-full overflow-hidden">
+              <div class="h-full progress-fill rounded-full" style="width:${pct}%; background-color:${c.color};"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-[#71717A]">
+              <span>${c.sub}</span>
+              <span class="font-semibold tabular text-[#A1A1AA]">${formatINR(Math.max(0, c.max - c.used))} left</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Spend-Gated Perks
+      const gates = [
+        {
+          key: 'sapphiro_bogo',
+          card: 'ICICI Sapphiro',
+          title: 'BookMyShow BOGO (₹1,000/mo)',
+          gateTarget: 25000,
+          periodType: 'Quarter',
+          activeNow: stats.sapphiroBogoActive,
+          activeLabel: `${formatQuarterLabel(stats.prevQKey)} Spend: ${formatINR(stats.sapphiroPrevQSpend)} / ₹25,000`,
+          currentSpend: stats.sapphiroCurrQSpend,
+          nextLabel: `Current Quarter (${formatQuarterLabel(stats.qKey)}) for Next Quarter`,
+          color: '#D4AF37'
+        },
+        {
+          key: 'scapia_lounge',
+          card: 'Scapia Visa',
+          title: 'Unlimited Domestic Lounge & Airport Perks',
+          gateTarget: 10000,
+          periodType: 'Month',
+          activeNow: stats.scapiaLoungeActive,
+          activeLabel: `${formatMonthLabel(stats.prevMKey)} Spend: ${formatINR(stats.scapiaPrevMSpend)} / ₹10,000`,
+          currentSpend: stats.scapiaCurrMSpend,
+          nextLabel: `Current Month (${formatMonthLabel(stats.mKey)}) for Next Month`,
+          color: '#F97316'
+        },
+        {
+          key: 'sapphiro_lounge',
+          card: 'ICICI Sapphiro',
+          title: 'Domestic Airport Lounge (4 visits/qtr)',
+          gateTarget: 75000,
+          periodType: 'Quarter',
+          activeNow: stats.sapphiroLoungeActive,
+          activeLabel: `${formatQuarterLabel(stats.prevQKey)} Spend: ${formatINR(stats.sapphiroPrevQSpend)} / ₹75,000`,
+          currentSpend: stats.sapphiroCurrQSpend,
+          nextLabel: `Current Quarter (${formatQuarterLabel(stats.qKey)}) for Next Quarter`,
+          color: '#F59E0B'
+        },
+        {
+          key: 'sapphiro_golf',
+          card: 'ICICI Sapphiro',
+          title: 'Complimentary Golf (1 per ₹50k/mo, max 4)',
+          gateTarget: 50000,
+          periodType: 'Month',
+          activeNow: stats.sapphiroGolfRounds > 0,
+          activeLabel: `${formatMonthLabel(stats.prevMKey)} Spend: ${formatINR(stats.sapphiroPrevMSpend)} (${stats.sapphiroGolfRounds} rounds active)`,
+          currentSpend: stats.sapphiroCurrMSpend,
+          nextLabel: `Current Month (${formatMonthLabel(stats.mKey)}) for Next Month`,
+          color: '#A1A1AA'
+        }
+      ];
+
+      document.getElementById('gatedPerksContainer').innerHTML = gates.map(g => {
+        const enabled = state.enabledGates[g.key];
+        const pct = Math.min(100, (g.currentSpend / g.gateTarget) * 100);
+        const rem = Math.max(0, g.gateTarget - g.currentSpend);
+        return `
+          <div class="p-4 rounded-xl border ${enabled ? 'bg-[#161616] border-[#262626]' : 'bg-[#0C0C0C] border-dashed border-[#262626] opacity-60'} space-y-3 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#71717A]">${g.card}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${g.activeNow ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-[#1E1E1E] text-[#A1A1AA] border border-[#333333]'}">
+                    ${g.activeNow ? 'ACTIVE NOW' : 'LOCKED'}
+                  </span>
+                </div>
+                <h4 class="text-sm font-bold text-[#FAFAFA] mt-1">${g.title}</h4>
+                <p class="text-[11px] tabular text-[#A1A1AA]">${g.activeLabel}</p>
+              </div>
+              <label class="flex items-center gap-1.5 cursor-pointer select-none shrink-0" title="Prioritize in Advisor">
+                <input type="checkbox" ${enabled ? 'checked' : ''} onchange="toggleGatePriority('${g.key}', this.checked)" class="sr-only peer" />
+                <div class="w-8 h-4.5 bg-[#333333] peer-checked:bg-amber-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-[#050505] after:w-3.5 after:h-3.5 after:rounded-full after:transition-all peer-checked:after:translate-x-3.5"></div>
+              </label>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] font-semibold">
+                <span class="text-[#71717A]">${g.nextLabel}</span>
+                <span class="tabular text-[#FAFAFA]">${formatINR(g.currentSpend)} / ${formatINR(g.gateTarget)}</span>
+              </div>
+              <div class="w-full h-2 bg-[#262626] rounded-full overflow-hidden">
+                <div class="h-full progress-fill rounded-full" style="width:${pct}%; background-color:${g.color};"></div>
+              </div>
+              <div class="text-[11px] text-right font-medium tabular ${rem === 0 ? 'text-emerald-400' : 'text-[#A1A1AA]'}">
+                ${rem === 0 ? 'Unlocked for next ' + g.periodType.toLowerCase() + '!' : formatINR(rem) + ' more needed'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Interactive Checklists
+      const bogo = state.usage.bogo[stats.mKey] || { mc: false, amex: false };
+      const sapLounge = state.usage.sapphiroLounge[stats.qKey] || [false, false, false, false];
+      const sapIntl = state.usage.sapphiroIntl[stats.yKey] || [false, false];
+
+      document.getElementById('usageCountersContainer').innerHTML = `
+        <div class="p-4 rounded-xl bg-[#161616] border border-[#262626] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-[#FAFAFA]">Sapphiro BMS BOGO (${formatMonthLabel(stats.mKey)})</h4>
+            <span class="text-[10px] font-semibold text-[#71717A]">Monthly</span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="toggleBogoSlot('${stats.mKey}', 'mc')" class="flex-1 py-2 px-2 rounded-lg text-xs font-bold border transition ${bogo.mc ? 'bg-amber-500 text-[#050505] border-amber-500' : 'bg-[#111111] text-[#A1A1AA] border-[#262626] hover:border-[#333333]'}">
+              ${bogo.mc ? '✓ MC Used' : 'Mastercard (₹500)'}
+            </button>
+            <button onclick="toggleBogoSlot('${stats.mKey}', 'amex')" class="flex-1 py-2 px-2 rounded-lg text-xs font-bold border transition ${bogo.amex ? 'bg-amber-500 text-[#050505] border-amber-500' : 'bg-[#111111] text-[#A1A1AA] border-[#262626] hover:border-[#333333]'}">
+              ${bogo.amex ? '✓ Amex Used' : 'Amex (₹500)'}
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[#161616] border border-[#262626] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-[#FAFAFA]">Sapphiro Domestic Lounge (${formatQuarterLabel(stats.qKey)})</h4>
+            <span class="text-[10px] font-semibold text-[#71717A]">4 / Qtr</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            ${sapLounge.map((used, i) => `
+              <button onclick="toggleArrayUsage('sapphiroLounge', '${stats.qKey}', ${i}, 4)" class="py-2 rounded-lg text-[11px] font-bold border transition ${used ? 'bg-emerald-500 text-[#050505] border-emerald-500' : 'bg-[#111111] text-[#A1A1AA] border-[#262626] hover:border-[#333333]'}">
+                ${used ? '✓' : 'V' + (i + 1)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[#161616] border border-[#262626] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-[#FAFAFA]">Sapphiro Intl Lounge (${stats.yKey})</h4>
+            <span class="text-[10px] font-semibold text-[#71717A]">2 / Yr</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            ${sapIntl.map((used, i) => `
+              <button onclick="toggleArrayUsage('sapphiroIntl', '${stats.yKey}', ${i}, 2)" class="py-2 rounded-lg text-xs font-bold border transition ${used ? 'bg-emerald-500 text-[#050505] border-emerald-500' : 'bg-[#111111] text-[#A1A1AA] border-[#262626] hover:border-[#333333]'}">
+                ${used ? '✓ Visit ' + (i + 1) : 'DreamFolks ' + (i + 1)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.toggleGatePriority = function(gateKey, isChecked) {
+      state.enabledGates[gateKey] = isChecked;
+      saveState();
+      renderAll();
+      showToast(isChecked ? 'Perk prioritized in Smart Advisor.' : 'Perk ignored by Smart Advisor.', 'info');
+    };
+    window.toggleBogoSlot = function(mKey, net) {
+      if (!state.usage.bogo[mKey]) state.usage.bogo[mKey] = { mc: false, amex: false };
+      state.usage.bogo[mKey][net] = !state.usage.bogo[mKey][net];
+      saveState();
+      renderAll();
+    };
+    window.toggleArrayUsage = function(bucket, pKey, idx, len) {
+      if (!state.usage[bucket][pKey]) state.usage[bucket][pKey] = Array(len).fill(false);
+      state.usage[bucket][pKey][idx] = !state.usage[bucket][pKey][idx];
+      saveState();
+      renderPerksDashboard();
+    };
+
+    // =========================================================================
+    // 9. RENDER: HISTORY & ANALYTICS TAB
+    // =========================================================================
+    function renderHistory() {
+      const today = getTodayISO();
+      const currM = getMonthKey(today);
+      const currQ = getQuarterKey(today);
+      const stats = getPeriodStats(today);
+
+      const periodFilter = document.getElementById('historyMonthFilter').value;
+      const cardFilter = document.getElementById('historyCardFilter').value;
+      const catFilter = document.getElementById('historyCategoryFilter').value;
+      const searchQ = document.getElementById('historySearchInput').value.trim().toLowerCase();
+
+      const filtered = state.transactions.filter(tx => {
+        if (periodFilter === 'current_month' && getMonthKey(tx.date) !== currM) return false;
+        if (periodFilter === 'current_quarter' && getQuarterKey(tx.date) !== currQ) return false;
+        if (cardFilter !== 'all' && tx.cardId !== cardFilter) return false;
+        if (catFilter !== 'all' && tx.category !== catFilter) return false;
+        if (searchQ) {
+          const catLabel = (CATEGORIES[tx.category]?.label || '').toLowerCase();
+          const cardName = (CARDS[tx.cardId]?.name || '').toLowerCase();
+          if (!tx.merchant.toLowerCase().includes(searchQ) && !catLabel.includes(searchQ) && !cardName.includes(searchQ)) return false;
+        }
+        return true;
+      });
+
+      const totalSpend = filtered.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalSaved = filtered.reduce((s, t) => s + Number(t.cashback || 0) + Number(t.perkValue || 0) + Number(t.forexSaved || 0), 0);
+      const effReturn = totalSpend > 0 ? ((totalSaved / totalSpend) * 100).toFixed(2) : '0.00';
+
+      document.getElementById('analyticsKpiGrid').innerHTML = `
+        <div class="bg-[#111111] rounded-2xl p-4 border border-[#262626]">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">Total Spend</div>
+          <div class="text-xl sm:text-2xl font-extrabold tabular text-[#FAFAFA] mt-1">${formatINR(totalSpend)}</div>
+        </div>
+        <div class="bg-[#111111] rounded-2xl p-4 border border-[#262626]">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">Cashback & Forex Saved</div>
+          <div class="text-xl sm:text-2xl font-extrabold tabular text-emerald-400 mt-1">${formatINRDec(totalSaved)}</div>
+        </div>
+        <div class="bg-[#111111] rounded-2xl p-4 border border-[#262626]">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">Effective Return</div>
+          <div class="text-xl sm:text-2xl font-extrabold tabular text-amber-400 mt-1">${effReturn}%</div>
+        </div>
+        <div class="bg-[#111111] rounded-2xl p-4 border border-[#262626]">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">Active Unlocked Perks</div>
+          <div class="text-xl sm:text-2xl font-extrabold tabular text-[#FAFAFA] mt-1">${stats.activePerksCount} <span class="text-xs font-medium text-[#71717A]">/ 4 gates</span></div>
+        </div>
+      `;
+
+      // Spend Breakdown by Card
+      const byCard = { icici_sapphiro: 0, hsbc_rupay: 0, sbi_cashback: 0, scapia_visa: 0 };
+      filtered.forEach(t => { if (byCard[t.cardId] !== undefined) byCard[t.cardId] += Number(t.amount || 0); });
+      document.getElementById('breakdownTotalLabel').textContent = `Total: ${formatINR(totalSpend)}`;
+
+      document.getElementById('cardSpendBreakdown').innerHTML = Object.keys(CARDS).map(id => {
+        const card = CARDS[id];
+        const amt = byCard[id];
+        const pct = totalSpend > 0 ? (amt / totalSpend) * 100 : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold text-[#FAFAFA]">${card.name}</span>
+              <span class="tabular text-[#A1A1AA]"><strong class="text-[#FAFAFA]">${formatINR(amt)}</strong> (${pct.toFixed(1)}%)</span>
+            </div>
+            <div class="w-full h-2 bg-[#1E1E1E] rounded-full overflow-hidden">
+              <div class="h-full progress-fill rounded-full" style="width:${pct}%; background-color:${card.barColor};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Transaction Table
+      document.getElementById('historyCountLabel').textContent = `${filtered.length} transaction${filtered.length === 1 ? '' : 's'}`;
+      const tbody = document.getElementById('historyTableBody');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-[#71717A] text-xs">No transactions match this filter. Log a spend from Smart Advisor!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(tx => {
+        const card = CARDS[tx.cardId] || { shortName: tx.cardId, badgeStyle: '' };
+        const val = Number(tx.cashback || 0) + Number(tx.perkValue || 0) + Number(tx.forexSaved || 0);
+        return `
+          <tr class="hover:bg-[#161616] transition">
+            <td class="py-3 px-4 whitespace-nowrap text-xs font-medium tabular text-[#A1A1AA]">${tx.date}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold border" style="${card.badgeStyle}">${card.shortName}</span>
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-xs sm:text-sm text-[#FAFAFA]">${escapeHtml(tx.merchant)}</div>
+              <div class="text-[11px] text-[#71717A]">${CATEGORIES[tx.category]?.label || tx.category}</div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap text-xs font-medium text-[#A1A1AA]">${MODES[tx.mode] || tx.mode}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-right font-bold tabular text-xs sm:text-sm text-[#FAFAFA]">${formatINR(tx.amount)}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-right">
+              <span class="font-bold tabular text-xs sm:text-sm ${val > 0 ? 'text-emerald-400' : 'text-[#71717A]'}">${val > 0 ? '+' + formatINRDec(val) : '₹0'}</span>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap text-right">
+              <button onclick="deleteTransaction('${tx.id}')" class="text-xs font-semibold text-rose-400 hover:text-rose-300 px-2 py-1 rounded-lg hover:bg-rose-500/10 transition">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.deleteTransaction = function(id) {
+      openConfirm('Delete Transaction?', 'This will remove the transaction and immediately recalculate all caps and perk progress.', () => {
+        state.transactions = state.transactions.filter(t => t.id !== id);
+        saveState();
+        renderAll();
+        showToast('Transaction deleted.', 'info');
+      });
+    };
+
+    // =========================================================================
+    // 10. RENDER: RULES & BACKUP TAB
+    // =========================================================================
+    function renderCardRules() {
+      const rules = [
+        {
+          card: CARDS.icici_sapphiro,
+          bullets: [
+            '<strong>BookMyShow BOGO:</strong> Up to ₹500 off 2x/mo (1x MC + 1x Amex = ₹1,000/mo). Gated by <strong>₹25,000</strong> spend in previous calendar quarter.',
+            '<strong>Domestic Lounge:</strong> 4 visits/qtr. Gated by <strong>₹75,000</strong> spend in previous calendar quarter.',
+            '<strong>International Lounge:</strong> 2 visits/year (DreamFolks).',
+            '<strong>Golf:</strong> 1 complimentary round per ₹50,000 spent in previous month (up to 4/mo).',
+            '<strong>Cashback:</strong> ₹0 (Reward points ignored).'
+          ]
+        },
+        {
+          card: CARDS.hsbc_rupay,
+          bullets: [
+            '<strong>UPI Exclusive:</strong> Your ONLY credit card eligible for UPI transactions.',
+            '<strong>10% Actual Cashback:</strong> Dining, Food Delivery & Groceries (online, offline, or UPI), capped at <strong>₹400/month</strong> (₹4,000 spend).',
+            '<strong>1% Unlimited Cashback:</strong> All other eligible spends including eligible UPI.',
+            '<strong>Exclusions (0%):</strong> Fuel, Rent, Utilities, Insurance, Education, Wallet, Govt/Tax.'
+          ]
+        },
+        {
+          card: CARDS.sbi_cashback,
+          bullets: [
+            '<strong>5% Actual Cashback:</strong> Eligible Online spends (Shopping, Travel/Flights, Online Dining/Groceries, General Online), capped at <strong>₹5,000/month</strong>.',
+            '<strong>1% Actual Cashback:</strong> Eligible Offline / POS spends.',
+            '<strong>Exclusions (0%):</strong> Fuel, Rent, Utilities, Insurance, Education, Wallet, Railways, Jewellery, Govt/Tax.',
+            '<strong>UPI:</strong> Not used for UPI.'
+          ]
+        },
+        {
+          card: CARDS.scapia_visa,
+          bullets: [
+            '<strong>0% Forex Markup:</strong> Saves ~4.13% (3.5% + 18% GST) on all International / Forex transactions.',
+            '<strong>Unlimited Domestic Airport Lounge & Dining/Shopping:</strong> Gated by <strong>₹10,000</strong> spend in previous calendar month.',
+            '<strong>Cashback:</strong> ₹0 (Scapia coins/points ignored).'
+          ]
+        }
+      ];
+
+      document.getElementById('cardRulesGrid').innerHTML = rules.map(r => `
+        <div class="bg-[#111111] rounded-2xl border border-[#262626] p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-base text-[#FAFAFA]">${r.card.name}</h3>
+              <p class="text-xs text-[#71717A]">${r.card.network}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border" style="${r.card.badgeStyle}">${r.card.fee}</span>
+          </div>
+          <ul class="space-y-2 text-xs text-[#A1A1AA] leading-relaxed">
+            ${r.bullets.map(b => `<li class="flex items-start gap-2"><span style="color:${r.card.colorHex}">•</span><span>${b}</span></li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 11. MODALS, BACKUP & TOASTS
+    // =========================================================================
+    function openStartingModal() {
+      const today = getTodayISO();
+      const mKey = getMonthKey(today), prevMKey = getPrevMonthKey(mKey);
+      const qKey = getQuarterKey(today), prevQKey = getPrevQuarterKey(qKey);
+
+      document.getElementById('lblSapPrevQ').textContent = `Prev Quarter (${formatQuarterLabel(prevQKey)}) Spend (₹)`;
+      document.getElementById('lblSapCurrQ').textContent = `Current Quarter (${formatQuarterLabel(qKey)}) Spend (₹)`;
+      document.getElementById('lblSapPrevM').textContent = `Prev Month (${formatMonthLabel(prevMKey)}) Spend (₹)`;
+      document.getElementById('lblScapPrevM').textContent = `Prev Month (${formatMonthLabel(prevMKey)}) Spend (₹)`;
+      document.getElementById('lblScapCurrM').textContent = `Current Month (${formatMonthLabel(mKey)}) Spend (₹)`;
+
+      document.getElementById('adjSapPrevQ').value = state.adjustments.quarterSpend[prevQKey]?.icici_sapphiro || '';
+      document.getElementById('adjSapCurrQ').value = state.adjustments.quarterSpend[qKey]?.icici_sapphiro || '';
+      document.getElementById('adjSapPrevM').value = state.adjustments.monthSpend[prevMKey]?.icici_sapphiro || '';
+      document.getElementById('adjScapPrevM').value = state.adjustments.monthSpend[prevMKey]?.scapia_visa || '';
+      document.getElementById('adjScapCurrM').value = state.adjustments.monthSpend[mKey]?.scapia_visa || '';
+      document.getElementById('adjHsbcCb').value = state.adjustments.monthCashback[mKey]?.hsbc_10 || '';
+      document.getElementById('adjSbiOnlineCb').value = state.adjustments.monthCashback[mKey]?.sbi_online || '';
+
+      const m = document.getElementById('startingModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeStartingModal() {
+      const m = document.getElementById('startingModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function saveStartingBalances() {
+      const today = getTodayISO();
+      const mKey = getMonthKey(today), prevMKey = getPrevMonthKey(mKey);
+      const qKey = getQuarterKey(today), prevQKey = getPrevQuarterKey(qKey);
+
+      if (!state.adjustments.quarterSpend[prevQKey]) state.adjustments.quarterSpend[prevQKey] = {};
+      if (!state.adjustments.quarterSpend[qKey]) state.adjustments.quarterSpend[qKey] = {};
+      if (!state.adjustments.monthSpend[prevMKey]) state.adjustments.monthSpend[prevMKey] = {};
+      if (!state.adjustments.monthSpend[mKey]) state.adjustments.monthSpend[mKey] = {};
+      if (!state.adjustments.monthCashback[mKey]) state.adjustments.monthCashback[mKey] = {};
+
+      state.adjustments.quarterSpend[prevQKey].icici_sapphiro = Math.max(0, Number(document.getElementById('adjSapPrevQ').value || 0));
+      state.adjustments.quarterSpend[qKey].icici_sapphiro = Math.max(0, Number(document.getElementById('adjSapCurrQ').value || 0));
+      state.adjustments.monthSpend[prevMKey].icici_sapphiro = Math.max(0, Number(document.getElementById('adjSapPrevM').value || 0));
+      state.adjustments.monthSpend[prevMKey].scapia_visa = Math.max(0, Number(document.getElementById('adjScapPrevM').value || 0));
+      state.adjustments.monthSpend[mKey].scapia_visa = Math.max(0, Number(document.getElementById('adjScapCurrM').value || 0));
+      state.adjustments.monthCashback[mKey].hsbc_10 = Math.min(400, Math.max(0, Number(document.getElementById('adjHsbcCb').value || 0)));
+      state.adjustments.monthCashback[mKey].sbi_online = Math.min(5000, Math.max(0, Number(document.getElementById('adjSbiOnlineCb').value || 0)));
+
+      saveState();
+      closeStartingModal();
+      renderAll();
+      showToast('Starting balances saved!', 'success');
+    }
+
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onOk;
+      const m = document.getElementById('confirmModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeConfirm() {
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const styles = {
+        success: 'bg-emerald-500 text-[#050505]',
+        error: 'bg-rose-500 text-[#050505]',
+        info: 'bg-[#1E1E1E] text-[#FAFAFA] border border-[#333333]'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl ${styles[type] || styles.info} transition-opacity duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2600);
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `cardoptima_backup_${getTodayISO()}.json`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup exported!', 'success');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !Array.isArray(parsed.transactions)) throw new Error('Invalid');
+          state = { ...getDefaultState(), ...parsed };
+          saveState();
+          document.getElementById('prioritizeGatesToggle').checked = state.prioritizeGates;
+          renderAll();
+          showToast('Backup restored successfully!', 'success');
+        } catch {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV() {
+      const headers = ['Date', 'Card', 'Merchant', 'Category', 'Mode', 'Amount (INR)', 'Cashback (INR)', 'Perk Value (INR)', 'Forex Saved (INR)'];
+      const rows = state.transactions.map(t => [
+        t.date,
+        CARDS[t.cardId]?.name || t.cardId,
+        `"${String(t.merchant).replace(/"/g, '""')}"`,
+        CATEGORIES[t.category]?.label || t.category,
+        MODES[t.mode] || t.mode,
+        t.amount, t.cashback || 0, t.perkValue || 0, t.forexSaved || 0
+      ]);
+      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `cardoptima_transactions_${getTodayISO()}.csv`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported!', 'success');
+    }
+
+    // =========================================================================
+    // 12. NAVIGATION & INITIALIZATION
+    // =========================================================================
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all ${active ? 'bg-amber-500 text-[#050505] shadow-sm' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'}`;
+      });
+      document.querySelectorAll('.mobile-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `mobile-tab flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-semibold transition ${active ? 'text-amber-400 bg-amber-500/10' : 'text-[#71717A]'}`;
+      });
+      renderAll();
+    }
+
+    function updateModeButtons() {
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === selectedMode;
+        btn.className = `mode-btn py-2.5 px-2 rounded-xl text-xs font-bold border transition text-center ${active ? 'bg-amber-500 text-[#050505] border-amber-500' : 'bg-[#161616] text-[#A1A1AA] border-[#262626] hover:border-[#333333] hover:text-[#FAFAFA]'}`;
+      });
+    }
+
+    function renderAll() {
+      const today = getTodayISO();
+      document.getElementById('headerPeriodBadge').textContent = `${formatQuarterLabel(getQuarterKey(today))} • ${formatMonthLabel(getMonthKey(today))}`;
+      renderAdvisor();
+      renderPerksDashboard();
+      renderHistory();
+      renderCardRules();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('txnDate').value = getTodayISO();
+      document.getElementById('prioritizeGatesToggle').checked = state.prioritizeGates;
+
+      // Populate category filter in History tab
+      const catFilterEl = document.getElementById('historyCategoryFilter');
+      Object.entries(CATEGORIES).forEach(([k, v]) => {
+        const opt = document.createElement('option');
+        opt.value = k; opt.textContent = v.label;
+        catFilterEl.appendChild(opt);
+      });
+
+      updateModeButtons();
+
+      document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('txnAmount').addEventListener('input', renderAdvisor);
+      document.getElementById('txnCategory').addEventListener('change', (e) => {
+        if (e.target.value === 'forex_intl') { selectedMode = 'forex'; updateModeButtons(); }
+        renderAdvisor();
+      });
+      document.getElementById('txnDate').addEventListener('change', renderAdvisor);
+      document.getElementById('prioritizeGatesToggle').addEventListener('change', (e) => {
+        state.prioritizeGates = e.target.checked; saveState(); renderAdvisor();
+      });
+
+      document.querySelectorAll('.quick-amt').forEach(btn => btn.addEventListener('click', () => {
+        document.getElementById('txnAmount').value = btn.dataset.quickAmt; renderAdvisor();
+      }));
+      document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => {
+        selectedMode = btn.dataset.mode; updateModeButtons(); renderAdvisor();
+      }));
+
+      document.getElementById('historyMonthFilter').addEventListener('change', renderHistory);
+      document.getElementById('historyCardFilter').addEventListener('change', renderHistory);
+      document.getElementById('historyCategoryFilter').addEventListener('change', renderHistory);
+      document.getElementById('historySearchInput').addEventListener('input', renderHistory);
+
+      document.getElementById('openStartingModalBtn').addEventListener('click', openStartingModal);
+      document.getElementById('openStartingModalBtn2').addEventListener('click', openStartingModal);
+      document.getElementById('closeStartingModal').addEventListener('click', closeStartingModal);
+      document.getElementById('cancelStartingModal').addEventListener('click', closeStartingModal);
+      document.getElementById('saveStartingModal').addEventListener('click', saveStartingBalances);
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmOkBtn').addEventListener('click', () => { if (confirmCallback) confirmCallback(); closeConfirm(); });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', exportJSON);
+      document.getElementById('importJsonInput').addEventListener('change', importJSON);
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('resetAllDataBtn').addEventListener('click', () => {
+        openConfirm('Clear All Data?', 'This will permanently erase all logged transactions, starting balances, and perk checklists from this browser.', () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = getDefaultState();
+          document.getElementById('prioritizeGatesToggle').checked = state.prioritizeGates;
+          renderAll();
+          showToast('All data cleared.', 'info');
+        });
+      });
+
+      switchTab('advisor');
+    });
+  </script>
+</body>
+</html>
